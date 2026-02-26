@@ -1,7 +1,6 @@
 use k8s_openapi::serde::{Deserialize, Serialize};
-use kube::runtime::events::Recorder;
 use kube::CustomResource;
-use kube::{self, Client};
+use kube::{self};
 use schemars::JsonSchema;
 use std::collections::HashMap;
 
@@ -27,16 +26,13 @@ pub enum Engine {
     printcolumn = r#"{"name":"Engine","type":"string","description":"Which engine is used by DbInstance","jsonPath":".spec.engine"}"#,
     printcolumn = r#"{"name":"Status","type":"bool","description":"Is the DbInstance ready","jsonPath":".status.status"}"#
 )]
+#[serde(rename_all = "camelCase")]
 pub struct DocumentSpec {
     // Which database engine is running on the server
     pub engine: Engine,
-    #[serde(rename = "adminUserSecret")]
-    pub admin_user_secret: NamespacedName,
-    #[serde(rename = "sslConnection")]
+    pub admin_secret_ref: NamespacedName,
     pub ssl_connection: Option<SslConnection>,
-    #[serde(rename = "allowedPrivileges")]
     pub allowed_privileges: Option<Vec<String>>,
-    #[serde(rename = "allowExtraGrants", default)]
     pub allow_extra_grants: Option<bool>,
     #[serde(rename = "instanceVars")]
     pub instance_vars: Option<HashMap<String, String>>,
@@ -57,4 +53,3 @@ pub struct SslConnection {
     #[serde(rename = "skip-verify")]
     pub skip_verify: bool,
 }
-
